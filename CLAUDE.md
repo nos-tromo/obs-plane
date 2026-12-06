@@ -126,7 +126,8 @@ edge-secret check).
   nginx sidecar with `network_mode: service:<grafana>` owns `:3000` and
   checks `X-Edge-Secret`: `grafana-audit-guard` fail-closed (403,
   `AUDIT_EDGE_SECRET` required), `grafana-guard` (`GRAFANA_EDGE_SECRET`
-  optional; mismatch drops the identity headers). Each Grafana has
+  required too; a mismatch drops the identity headers, so Grafana shows
+  its login form). Each Grafana has
   `GF_AUTH_PROXY_WHITELIST=127.0.0.1`. `grafana-audit` has no local admin,
   no login form and no basic auth. `scripts/edge_secret_check.sh` refuses
   a secret under 32 characters or with characters outside
@@ -228,7 +229,7 @@ done
 `.env.example` with its empty required values filled by synthetic
 CI-only ones (the shared `infra-validation` reusable workflow's
 compose-config sub-job only stubs `NEO4J_PASSWORD`/`OPENAI_API_KEY`, not
-this repo's required `GRAFANA_ADMIN_PASSWORD` and `AUDIT_EDGE_SECRET`,
+this repo's required `GRAFANA_ADMIN_PASSWORD`, `AUDIT_EDGE_SECRET` and `GRAFANA_EDGE_SECRET`,
 so obs-plane validates compose itself in
 `validate-configs` rather than via that shared job).
 

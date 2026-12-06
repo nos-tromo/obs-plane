@@ -77,7 +77,7 @@ the gateway adds, whether identity headers get through:
 | Guard | Secret | Without the right secret |
 |---|---|---|
 | `grafana-audit-guard` | `AUDIT_EDGE_SECRET`, required | **403** for every request. No access log: the gateway's access log, which is in the audit trail, already records each read |
-| `grafana-guard` | `GRAFANA_EDGE_SECRET`, optional | The identity headers are dropped, so Grafana shows its login form, the admin's fallback. Unset, every request passes them on, as before the guard. Logs path, never query string |
+| `grafana-guard` | `GRAFANA_EDGE_SECRET`, required | The identity headers are dropped, so Grafana shows its login form, the admin's fallback. Logs path, never query string |
 
 Each secret must equal the variable of the same name in edge-plane's `.env`
 (generate it with `openssl rand -hex 32`); the guard refuses to start with a
@@ -85,6 +85,13 @@ value shorter than 32 characters or with characters outside
 `A–Z a–z 0–9 . _ ~ + / = -`. Both guards strip `X-Edge-Secret` before
 Grafana sees it and pass Grafana Live's websocket upgrade through. Configs:
 `nginx/grafana-guard.conf.template`, `nginx/grafana-audit-guard.conf.template`.
+
+Both secrets are required: `make up` stops with a hint while either is
+unset. Before v0.18.0 `GRAFANA_EDGE_SECRET` was optional, and unset meant
+every caller on `edge-net` could sign in to the ops Grafana as any user,
+the built-in admin included. On a host upgraded from such a version, run
+deploy's `make env ENV_GENERATE=1` first; it generates the value into both
+`.env` files.
 
 The residual trust is in whoever holds the secrets — the gateway host and
 the operators of this host — not in every member of `edge-net`.
@@ -97,9 +104,8 @@ member. Without the gateway (or for admin access, since the ops login form
 stays enabled), reach the ops Grafana either with `make up-dev` (layers
 `docker/compose.override.yaml`, which publishes `${GRAFANA_HOST_PORT:-3001}`
 on the host for the guard's `:3000`) or via an SSH tunnel to the container
-port instead of publishing it at all. With `GRAFANA_EDGE_SECRET` set, a
-browser that reaches the guard this way sends no secret, so it gets the
-login form. `compose.override.yaml` also relaxes the
+port instead of publishing it at all. A browser that reaches the guard
+this way sends no secret, so it gets the login form. `compose.override.yaml` also relaxes the
 node-exporter root-filesystem mount from `rslave` to a plain bind for
 local (e.g. macOS/Docker Desktop) development — production keeps
 `rslave` so post-boot mounts stay visible to `node_filesystem_*` metrics.

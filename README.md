@@ -18,7 +18,7 @@ Fifteen services, all lightweight next to the inference stack.
 |---|---|---|
 | `prometheus` | Metrics store + scraper, retention `${PROMETHEUS_RETENTION:-30d}` | project-internal + `inference-net` + `data-net` + `workbench-net` |
 | `grafana` | UI; datasources and dashboards file-provisioned. Alert rules are not — they are Prometheus/Loki rule files, listed here read-only. Listens on loopback only, behind `grafana-guard` | project-internal + `edge-net`, alias `grafana` (served at `/grafana/` behind the edge gateway) |
-| `grafana-guard` | nginx in `grafana`'s network namespace, answering on `:3000`: passes the gateway's identity headers on only with `GRAFANA_EDGE_SECRET` (unset: as before) | shares `grafana`'s |
+| `grafana-guard` | nginx in `grafana`'s network namespace, answering on `:3000`: passes the gateway's identity headers on only with `GRAFANA_EDGE_SECRET` (required) | shares `grafana`'s |
 | `loki` | Log store, filesystem backend, retention `${LOKI_RETENTION:-720h}` | project-internal only |
 | `socket-proxy` | Restricted read-only gateway to the Docker API for Alloy (only `GET /containers`, `/networks`, `/events`, `/_ping` enabled; every mutating/sensitive endpoint denied) | project-internal only; the sole Alloy-path holder of `/var/run/docker.sock` (ro) |
 | `alloy` | Log collector: Docker-API discovery of every container's logs → Loki, with query-string values redacted on the way (`?q=<redacted>`); audit records go unredacted to `loki-audit` instead. Log-tail positions persisted to `alloy-data` (prevents duplicate/lost lines on recreate); runs as its internal uid 473 | project-internal + `audit`; reaches the Docker API via `socket-proxy:2375` — no socket mount |
@@ -51,7 +51,7 @@ its only writer `alloy`, and `loki-audit-read`) and `audit-read`
 
 ```bash
 cp .env.example .env
-$EDITOR .env                  # set GRAFANA_ADMIN_PASSWORD, AUDIT_EDGE_SECRET and EDGE_HOST
+$EDITOR .env                  # set GRAFANA_ADMIN_PASSWORD, AUDIT_EDGE_SECRET, GRAFANA_EDGE_SECRET and EDGE_HOST
 
 make network                  # create the external inference-net + data-net + edge-net + workbench-net (idempotent)
 make volumes                  # create the external obs + audit volumes (idempotent)

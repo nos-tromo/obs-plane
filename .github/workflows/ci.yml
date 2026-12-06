@@ -43,6 +43,7 @@ jobs:
           # synthetic CI-only ones.
           for kv in GRAFANA_ADMIN_PASSWORD=ci-grafana-password \
             AUDIT_EDGE_SECRET=ci-audit-edge-secret-0123456789abcdef \
+            GRAFANA_EDGE_SECRET=ci-grafana-edge-secret-0123456789abcdef \
             EDGE_HOST=127.0.0.1; do
             grep -q "^${kv%%=*}=$" .env
             sed -i "s|^${kv%%=*}=$|$kv|" .env

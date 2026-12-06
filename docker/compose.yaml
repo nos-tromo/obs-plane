@@ -170,10 +170,10 @@ services:
       - /tmp:size=16m
       - /etc/nginx/conf.d:size=1m,mode=1777
     environment:
-      # Always defined (possibly empty): envsubst leaves an undefined
-      # variable's ${...} literally in the config.
-      EDGE_SECRET: ${GRAFANA_EDGE_SECRET:-}
-      EDGE_SECRET_REQUIRED: "0"
+      # Required, like the audit guard's: with no secret every caller on
+      # edge-net could send the identity headers Grafana signs users in from.
+      EDGE_SECRET: ${GRAFANA_EDGE_SECRET:?GRAFANA_EDGE_SECRET must be set in .env (openssl rand -hex 32; same value as edge-plane)}
+      EDGE_SECRET_REQUIRED: "1"
     volumes:
       - ../nginx/grafana-guard.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ../scripts/edge_secret_check.sh:/docker-entrypoint.d/05-edge-secret-check.sh:ro
