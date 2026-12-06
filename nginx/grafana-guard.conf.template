@@ -6,12 +6,12 @@
 # 127.0.0.1:3001 only, and this nginx passes the identity headers on only
 # when X-Edge-Secret equals GRAFANA_EDGE_SECRET, the value the edge gateway
 # sends; otherwise it drops them and Grafana shows its login form, the
-# admin's fallback. With the secret unset, both sides are empty and every
-# request passes them, as before this guard existed.
+# admin's fallback. The secret is required: compose refuses to start without
+# it, and scripts/edge_secret_check.sh refuses an empty or short one, since
+# an empty secret would match every request that sends no header.
 #
 # Rendered by the image's entrypoint: envsubst replaces only defined
 # environment variables, so nginx's own $variables stay as they are.
-# compose always defines EDGE_SECRET (possibly empty) for that reason.
 
 log_format scrubbed '$time_iso8601 "$request_method $uri $server_protocol" '
                     '$status $body_bytes_sent $request_time "$http_x_request_id"';
